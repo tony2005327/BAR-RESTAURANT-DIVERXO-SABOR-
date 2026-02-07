@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BAR RESTAURANTE DIVERXO SABOR C.A 点餐系统</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@400;700&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        'china-red': '#C8102E',
+                        'china-gold': '#FBB03B',
+                        'rice-paper': '#FDFBF7',
+                    },
+                    fontFamily: {
+                        serif: ['"Noto Serif SC"', 'serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* 自定义滚动条 */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1; 
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #888; 
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #555; 
+        }
+        .modal {
+            transition: opacity 0.3s ease-in-out;
+        }
+        .modal-content {
+            transform: scale(0.95);
+            transition: transform 0.3s ease-in-out;
+        }
+        .modal.active .modal-content {
+            transform: scale(1);
+        }
+    </style>
+</head>
+<body class="bg-rice-paper font-serif text-gray-800">
+
+    <!-- 顶部导航 -->
+    <header class="bg-china-red shadow-md sticky top-0 z-50">
+        <div class="container mx-auto px-4 py-4 flex justify-between items-center">
+            <div>
+                <h1 class="text-2xl font-bold text-china-gold flex items-center gap-2">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17.657 18.657A8 8 0 016.343 7.343S7 9 9 10c0-2 .5-5 2.986-7C14 5 16.09 5.777 17.656 7.343A7.975 7.975 0 0120 13a7.975 7.975 0 01-2.343 5.657z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9.879 16.121A3 3 0 1012.015 11L11 14H9c0 .768.293 1.536.879 2.121z" />
+                    </svg>
+                    BAR RESTAURANTE DIVERXO SABOR C.A
+                </h1>
+                <div class="text-china-gold text-xs mt-1 ml-10 opacity-90">
+                    <p data-i18n="address">📍 地址：Calle Trujillo</p>
+                    <p data-i18n="delivery">🛵 快递咨询：04129429996</p>
+                </div>
+            </div>
+            <div class="flex items-center gap-4">
+                <button onclick="toggleLanguage()" id="lang-btn" class="text-china-gold hover:text-white font-serif font-bold border border-china-gold rounded px-2 py-1 transition text-sm">
+                    Español
+                </button>
+                <button onclick="toggleQRCode()" class="bg-rice-paper text-china-red border-2 border-china-gold p-2 rounded-lg hover:bg-china-gold hover:text-china-red transition shadow-lg hidden md:flex items-center gap-2 group" title="店铺二维码">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-7 w-7 transform group-hover:scale-110 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v1m6 11h2m-6 0h-2v4h2v-4zm-6 12v-2m0 0l-3-3m0 0l-3 3m3-3v12m0-12h12m-12 0H5a2 2 0 00-2 2v12a2 2 0 002 2h12a2 2 0 002-2V7a2 2 0 00-2-2z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h6v6H3V3zm12 0h6v6h-6V3zm0 12h6v6h-6v-6zM3 15h6v6H3v-6z" />
+                    </svg>
+                    <span class="font-bold text-sm" data-i18n="scan">扫码</span>
+                </button>
+                <button onclick="toggleCart()" class="relative bg-china-gold text-china-red p-2 rounded-full hover:bg-yellow-400 transition shadow-lg">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+                    </svg>
+                    <span id="cart-count" class="absolute -top-1 -right-1 bg-white text-china-red border border-china-red text-xs font-bold w-5 h-5 flex items-center justify-center rounded-full">0</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- 主要内容 -->
+    <main class="container mx-auto px-4 py-8">
+        
+        <!-- 分类筛选 -->
+        <div class="mb-8 overflow-x-auto pb-2">
+            <div class="flex gap-2" id="category-list">
+                <!-- 分类按钮将由 JS 生成 -->
+                <button class="bg-china-red text-white px-4 py-2 rounded-full whitespace-nowrap">全部</button>
+                <button class="bg-white text-gray-600 hover:bg-gray-100 px-4 py-2 rounded-full whitespace-nowrap">热销推荐</button>
+            </div>
+        </div>
+
+        <!-- 菜单列表 -->
+        <div id="menu-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            <!-- 菜品卡片将由 JS 生成 -->
+        </div>
+
+    </main>
+
+    <!-- 购物车模态框 -->
+    <div id="cart-modal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex justify-end">
+        <div class="bg-white w-full max-w-md h-full flex flex-col shadow-xl transform transition-transform duration-300 translate-x-full" id="cart-content">
+            <div class="p-4 border-b flex justify-between items-center bg-gray-50">
+                <h2 class="text-xl font-bold flex items-center gap-2 text-china-red">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-china-red" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+                    </svg>
+                    <span data-i18n="cartTitle">购物车</span>
+                </h2>
+                <button onclick="toggleCart()" class="text-gray-400 hover:text-gray-600">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                    </svg>
+                </button>
+            </div>
+            
+            <div class="flex-1 overflow-y-auto p-4" id="cart-items">
+                <!-- 购物车项目 -->
+                <div class="text-center text-gray-500 mt-10">购物车是空的</div>
+            </div>
+
+            <!-- 客户信息表单 (默认隐藏) -->
+            <div id="checkout-form" class="hidden p-4 bg-gray-50 border-t border-b">
+                <h3 class="font-bold mb-3 text-gray-700" data-i18n="deliveryInfo">配送信息</h3>
+                <div class="space-y-3">
+                    <div class="space-y-3">
+                        <label class="block text-sm font-medium text-gray-700" data-i18n="name">姓名</label>
+                        <input type="text" id="customer-name" class="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-china-gold" placeholder="请输入您的姓名" data-i18n="namePlaceholder">
+                    </div>
+                    <div class="space-y-3">
+                        <label class="block text-sm font-medium text-gray-700" data-i18n="phone">电话</label>
+                        <input type="tel" id="customer-phone" class="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-china-gold" placeholder="请输入您的手机号" data-i18n="phonePlaceholder">
+                    </div>
+                    <div class="space-y-3">
+                        <label class="block text-sm font-medium text-gray-700" data-i18n="addressLabel">地址</label>
+                        <textarea id="customer-address" class="w-full border rounded-lg px-3 py-2 focus:outline-none focus:ring-2 focus:ring-china-gold" rows="2" placeholder="请输入详细地址" data-i18n="addressPlaceholder"></textarea>
+                    </div>
+                </div>
+            </div>
+
+            <div class="p-4 border-t bg-gray-50">
+                <div class="flex justify-between items-center mb-4 text-lg font-bold">
+                    <span data-i18n="total">总计</span>
+                    <span class="text-china-red"><span data-i18n="currency">¥</span><span id="cart-total">0.00</span></span>
+                </div>
+                <button onclick="handleCheckoutButton()" class="w-full bg-china-red text-white py-3 rounded-lg font-bold hover:bg-red-800 transition shadow-md disabled:opacity-50 disabled:cursor-not-allowed" id="checkout-btn" disabled>
+                    <span data-i18n="checkout">填写信息</span>
+                </button>
+                <div class="flex gap-2">
+                    <button onclick="cancelCheckout()" class="flex-1 bg-gray-200 text-gray-700 py-3 rounded-lg font-bold hover:bg-gray-300 transition hidden" id="cancel-checkout-btn">
+                        <span data-i18n="cancel">返回</span>
+                    </button>
+                    <button onclick="placeOrder()" class="flex-1 bg-green-600 text-white py-3 rounded-lg font-bold hover:bg-green-700 transition shadow-md hidden" id="confirm-order-btn">
+                        <span data-i18n="confirmOrder">确认提交</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 二维码模态框 -->
+    <div id="qrcode-modal" class="fixed inset-0 bg-black bg-opacity-50 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white p-6 rounded-lg shadow-xl max-w-sm w-full text-center">
+            <h3 class="text-xl font-bold mb-4 text-gray-800" data-i18n="shopQRCode">店铺二维码</h3>
+            <div id="qrcode" class="flex justify-center mb-4"></div>
+            <p class="text-gray-600 text-sm mb-4" data-i18n="scanTip">请客人扫描上方二维码进入点餐</p>
+            <p class="text-xs text-china-red bg-red-50 p-2 rounded">
+                注意：此二维码仅在同一局域网或公网部署后有效。<br>
+                当前地址: <span id="current-url" class="font-mono break-all"></span>
+            </p>
+            <button onclick="toggleQRCode()" class="mt-4 bg-gray-200 text-gray-800 px-4 py-2 rounded-lg hover:bg-gray-300 w-full" data-i18n="close">关闭</button>
+        </div>
+    </div>
+
+    <!-- 成功提示 -->
+    <div id="toast" class="fixed bottom-4 left-1/2 transform -translate-x-1/2 bg-gray-800 text-white px-6 py-3 rounded-full shadow-lg opacity-0 transition-opacity duration-300 pointer-events-none z-50">
+        操作成功
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
